@@ -1,71 +1,220 @@
-<!-- MODALE APPLE PAY -->
-<div id="apple-pay-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; align-items:flex-end; justify-content:center;">
-    <div style="background:#1c1c1e; color:#fff; width:100%; max-width:440px; border-top-left-radius:22px; border-top-right-radius:22px; padding:22px 22px 34px; box-shadow:0 -10px 40px rgba(0,0,0,0.9); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; user-select:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid #2c2c2e;">
-            <div style="font-size:1.3rem; font-weight:600;"> Pay <span style="color:#8e8e93; font-size:0.85rem; font-weight:400;">• Blanchimax</span></div>
-            <button onclick="closeApplePayModal()" style="background:#2c2c2e; color:#8e8e93; border:none; width:28px; height:28px; border-radius:50%; cursor:pointer; font-size:0.95rem;">✕</button>
-        </div>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apple Pay | Blanchimax</title>
+<style>
+* {
+  box-sizing: border-box;
+}
 
-        <div style="display:flex; justify-content:space-between; padding:13px 0; border-bottom:1px solid #2c2c2e; font-size:0.9rem;">
-            <span style="color:#8e8e93; text-transform:uppercase; font-size:0.72rem;">Carte</span>
-            <span><strong style="background:#7b2cbf; padding:2px 7px; border-radius:4px; font-size:0.72rem; margin-right:6px;">VISA</strong> •••• 4242</span>
-        </div>
+body {
+  background-color: #000000;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
 
-        <div style="display:flex; justify-content:space-between; padding:13px 0; border-bottom:1px solid #2c2c2e; font-size:0.9rem;">
-            <span style="color:#8e8e93; text-transform:uppercase; font-size:0.72rem;">Livraison</span>
-            <span>Livraison Standard (Gratuite)</span>
-        </div>
+.sheet {
+  background-color: #1c1c1e;
+  border: 1px solid #2c2c2e;
+  border-radius: 22px;
+  padding: 22px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
 
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 0 20px;">
-            <span style="color:#8e8e93; text-transform:uppercase; font-size:0.78rem;">Total</span>
-            <span style="font-size:1.65rem; font-weight:700;"><span id="ap-modal-total">0.00</span>€</span>
-        </div>
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #2c2c2e;
+}
 
-        <button id="ap-dblclick-btn" ondblclick="validateApplePayDoubleClick()" onclick="hintApplePayClick()" style="background:#0a84ff; color:#fff; border:none; border-radius:14px; padding:16px; width:100%; font-size:1rem; font-weight:600; cursor:pointer;">
-            Double-cliquez pour valider l'achat
-        </button>
-        <div id="ap-hint" style="margin-top:8px; font-size:0.78rem; color:#8e8e93; text-align:center;">Faites 2 clics rapides sur le bouton</div>
+.apple-logo {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
 
-        <div id="ap-success" style="display:none; text-align:center; padding:12px 0; color:#30d158; font-weight:600; font-size:1rem;">
-            ✓ Paiement validé avec Apple Pay
-        </div>
+.close-btn {
+  background: #2c2c2e;
+  color: #8e8e93;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #2c2c2e;
+  font-size: 0.92rem;
+}
+
+.row-label {
+  color: #8e8e93;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.5px;
+}
+
+.card-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, #7b2cbf, #3c096c);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: bold;
+  margin-right: 6px;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 0 22px;
+}
+
+.total-amount {
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.dbl-btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 14px;
+  background-color: #0a84ff;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.2s ease;
+}
+
+.dbl-btn:active {
+  transform: scale(0.97);
+}
+
+.hint {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: #8e8e93;
+  text-align: center;
+  min-height: 18px;
+}
+
+.status-box {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0 6px;
+}
+
+.checkmark {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #30d158;
+  color: #000000;
+  font-size: 1.5rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.status-text {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #30d158;
+}
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="sheet-header">
+    <div class="apple-logo"> Pay</div>
+    <button class="close-btn" onclick="window.close()" title="Fermer">✕</button>
+  </div>
+
+  <div class="row">
+    <div class="row-label">Carte</div>
+    <div><span class="card-badge">VISA</span> •••• 4242</div>
+  </div>
+
+  <div class="row">
+    <div class="row-label">Livraison</div>
+    <div style="text-align:right;">
+      Adresse enregistrée<br>
+      <span style="color:#8e8e93; font-size:0.78rem;">Standard (Gratuite)</span>
     </div>
+  </div>
+
+  <div class="total-row">
+    <div class="row-label">Total</div>
+    <div class="total-amount"><span id="pay-total">0.00</span>€</div>
+  </div>
+
+  <button id="dbl-pay-btn" class="dbl-btn" onclick="handleOneClick()" ondblclick="validatePayment()">
+    Double-cliquez pour payer
+  </button>
+  <div id="hint-text" class="hint">Faites 2 clics rapides sur le bouton</div>
+
+  <div id="status-box" class="status-box">
+    <div class="checkmark">✓</div>
+    <div class="status-text">Paiement validé</div>
+  </div>
 </div>
 
 <script>
-    function openApplePay() {
-        let total = document.getElementById('cart-total').innerText;
-        if (total === "0.00") return alert("Panier vide");
-        if (!currentUser) return showSection('login');
+  const params = new URLSearchParams(window.location.search);
+  const rawTotal = parseFloat(params.get('total'));
+  const total = (!isNaN(rawTotal) && rawTotal > 0) ? rawTotal.toFixed(2) : "9.99";
+  document.getElementById('pay-total').innerText = total;
 
-        document.getElementById('ap-modal-total').innerText = total;
-        document.getElementById('ap-dblclick-btn').style.display = 'block';
-        document.getElementById('ap-hint').style.display = 'block';
-        document.getElementById('ap-hint').innerText = "Faites 2 clics rapides sur le bouton";
-        document.getElementById('ap-success').style.display = 'none';
-        document.getElementById('apple-pay-modal').style.display = 'flex';
+  let validated = false;
+
+  function handleOneClick() {
+    if (validated) return;
+    document.getElementById('hint-text').innerText = "Encore un clic rapide...";
+  }
+
+  function validatePayment() {
+    if (validated) return;
+    validated = true;
+
+    document.getElementById('dbl-pay-btn').style.display = 'none';
+    document.getElementById('hint-text').style.display = 'none';
+    document.getElementById('status-box').style.display = 'flex';
+
+    if (window.opener && !window.opener.closed) {
+      window.opener.postMessage({ type: 'APPLE_PAY_SUCCESS', amount: total }, '*');
     }
 
-    function closeApplePayModal() {
-        document.getElementById('apple-pay-modal').style.display = 'none';
-    }
-
-    function hintApplePayClick() {
-        document.getElementById('ap-hint').innerText = "Cliquez encore une fois rapidement...";
-    }
-
-    function validateApplePayDoubleClick() {
-        const total = document.getElementById('ap-modal-total').innerText;
-        document.getElementById('ap-dblclick-btn').style.display = 'none';
-        document.getElementById('ap-hint').style.display = 'none';
-        document.getElementById('ap-success').style.display = 'block';
-
-        setTimeout(() => {
-            closeApplePayModal();
-            alert(`Paiement via Apple Pay (${total}€) accepté !`);
-            cart = [];
-            document.getElementById('cart-count').innerText = "0";
-            showSection('shop');
-        }, 900);
-    }
+    setTimeout(() => {
+      window.close();
+    }, 1100);
+  }
 </script>
+
+</body>
+</html>
