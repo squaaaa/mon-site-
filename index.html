@@ -70,7 +70,7 @@
 
         .btn { background: var(--primary-color); color: white; padding: 18px 40px; width: 100%; border-radius: 50px; font-weight: bold; border: none; cursor: pointer; text-transform: uppercase; transition: 0.3s; }
         
-        #shop-section, #cart-section, #login-section, #admin-section { display: none; }
+        #shop-section, #cart-section, #login-section, #admin-section, #receipt-section { display: none; }
         .cart-item { border-bottom: 1px solid #333; padding: 15px 0; display: flex; justify-content: space-between; align-items: center; }
         .item-qty { background: var(--primary-color); padding: 2px 8px; border-radius: 5px; font-size: 0.8rem; margin-left: 10px; }
 
@@ -235,6 +235,31 @@
                 <tbody id="admin-user-list"></tbody>
             </table>
             <button class="btn" style="margin-top:20px;" onclick="showSection('shop')">RETOUR À LA BOUTIQUE</button>
+        </section>
+
+        <section id="receipt-section">
+            <div style="max-width:560px; margin:30px auto; background:#141416; border:1px solid #2e2e34; border-radius:16px; padding:28px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #2a2a30; padding-bottom:14px;">
+                    <div>
+                        <div style="font-size:0.75rem; text-transform:uppercase; color:#8e8e93; letter-spacing:1px;">Bordereau d'expédition</div>
+                        <h2 style="margin:4px 0 0; font-size:1.4rem;">Blanchimax Logistics</h2>
+                    </div>
+                    <span id="rec-tracking" style="background:rgba(123,44,191,0.2); border:1px solid var(--primary-color); padding:6px 12px; border-radius:8px; font-family:monospace; font-size:0.85rem;">BMX-000000</span>
+                </div>
+
+                <div style="margin-top:18px; font-size:0.9rem; line-height:1.7;">
+                    <div><strong>Date d'émission :</strong> <span id="rec-date"></span></div>
+                    <div><strong>Expédition estimée :</strong> <span id="rec-ship-date"></span></div>
+                    <div><strong>Client :</strong> <span id="rec-client"></span></div>
+                    <div><strong>Adresse de livraison :</strong> <span id="rec-address"></span></div>
+                    <div><strong>Moyen de paiement :</strong> <span id="rec-method"></span></div>
+                    <div><strong>Montant réglé :</strong> <span id="rec-total" style="color:var(--success-color); font-weight:bold;"></span>€</div>
+                </div>
+
+                <div id="rec-items" style="margin-top:16px; padding-top:14px; border-top:1px solid #2a2a30; font-size:0.88rem; color:#ccc;"></div>
+
+                <button class="btn" style="margin-top:24px;" onclick="showSection('shop')">RETOUR À LA BOUTIQUE</button>
+            </div>
         </section>
     </div>
 
@@ -464,10 +489,47 @@
         }
 
         function showSection(id) {
-            ['shop-section', 'cart-section', 'login-section', 'admin-section'].forEach(s => document.getElementById(s).style.display = 'none');
+            ['shop-section', 'cart-section', 'login-section', 'admin-section', 'receipt-section'].forEach(s => document.getElementById(s).style.display = 'none');
             document.getElementById(id + '-section').style.display = 'block';
             if(id === 'cart') renderCart();
             window.scrollTo(0,0);
+        }
+
+        // --- BORDEREAU D'ENVOI ---
+        function showShippingReceipt(amount, method) {
+            const now = new Date();
+            const shipDate = new Date(now);
+            shipDate.setDate(now.getDate() + 1);
+
+            const fmt = { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+            const fmtDay = { day: '2-digit', month: '2-digit', year: 'numeric' };
+
+            const addrInput = document.getElementById('shipping-address')?.value || '';
+            const zipInput = document.getElementById('shipping-zip')?.value || '';
+            const fullAddress = (addrInput || zipInput)
+                ? `${addrInput} ${zipInput}`.trim()
+                : "Adresse enregistrée sur le compte";
+
+            const counts = {};
+            cart.forEach(item => { counts[item.name] = (counts[item.name] || 0) + 1; });
+            const itemsHtml = Object.keys(counts).map(name =>
+                `<div>• ${name} <strong>(x${counts[name]})</strong></div>`
+            ).join('');
+
+            document.getElementById('rec-tracking').innerText = "BMX-" + Math.floor(100000 + Math.random() * 900000);
+            document.getElementById('rec-date').innerText = now.toLocaleString('fr-FR', fmt);
+            document.getElementById('rec-ship-date').innerText = shipDate.toLocaleDateString('fr-FR', fmtDay);
+            document.getElementById('rec-client').innerText = currentUser ? `${currentUser.name} (${currentUser.email})` : "Client";
+            document.getElementById('rec-address').innerText = fullAddress;
+            document.getElementById('rec-method').innerText = method;
+            document.getElementById('rec-total').innerText = parseFloat(amount).toFixed(2);
+            document.getElementById('rec-items').innerHTML = itemsHtml || "<div>• Commande Blanchimax</div>";
+
+            ['shop-section', 'cart-section', 'login-section', 'admin-section', 'receipt-section'].forEach(s => {
+                document.getElementById(s).style.display = 'none';
+            });
+            document.getElementById('receipt-section').style.display = 'block';
+            window.scrollTo(0, 0);
         }
 
         // --- PAIEMENT ---
@@ -487,6 +549,14 @@
             window.open(`apple-pay-sim.html?total=${total}`, '_blank', 'width=400,height=600');
         }
 
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'APPLE_PAY_SUCCESS') {
+                showShippingReceipt(event.data.amount, 'Apple Pay');
+                cart = [];
+                document.getElementById('cart-count').innerText = "0";
+            }
+        });
+
         function checkout() {
             if(!currentUser) return showSection('login');
             if(cart.length === 0) return alert("Panier vide");
@@ -496,8 +566,10 @@
                 fields.forEach(f => { if(!document.getElementById(f).value) { document.getElementById(f).classList.add('input-error'); valid = false; }});
                 if(!valid) return alert("Remplissez tous les champs.");
             }
-            alert(`Paiement via ${paymentMethod} accepté !`);
-            cart = []; document.getElementById('cart-count').innerText = "0"; showSection('shop');
+            const paidTotal = document.getElementById('cart-total').innerText;
+            showShippingReceipt(paidTotal, paymentMethod);
+            cart = [];
+            document.getElementById('cart-count').innerText = "0";
         }
 
         // SLIDER
