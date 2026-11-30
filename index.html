@@ -66,7 +66,7 @@
         /* --- SLIDER --- */
         .slider-container { flex: 1; min-width: 300px; overflow: hidden; border-radius: 15px; box-shadow: 0 0 30px rgba(123, 44, 191, 0.3); }
         .slider { display: flex; transition: transform 0.6s ease; width: 100%; }
-        .slider img { width: 100%; display: block; }
+        .slider img { width: 100%; flex: 0 0 100%; display: block; margin: auto; }
 
         .btn { background: var(--primary-color); color: white; padding: 18px 40px; width: 100%; border-radius: 50px; font-weight: bold; border: none; cursor: pointer; text-transform: uppercase; transition: 0.3s; }
         
@@ -123,15 +123,15 @@
                 <div class="slider-container">
                     <div class="slider" id="mainSlider">
                         <img src="produit.jpg.jpg.jpg" alt="Produit">
-                        <img src="application.jpg.jpg.jpg" alt="Application">
-                        <img src="résultat.jpg.jpg.png" alt="Résultat">
+                        <img src="application.jpg.jpg" alt="Application">
+                        <img src="resultat.jpg.jpg.jpg" alt="Résultat">
                     </div>
                 </div>
             </div>
 
             <center><h2 class="section-title">Composition & Ingrédients</h2></center>
             <div class="composition-area">
-                <div style="flex:1; text-align:center;"><img src="ingredients.jpg.jpg.jpg" style="max-width:100%; border-radius:15px;"></div>
+                <div style="flex:1; text-align:center;"><img src="ingredients.jpg.jpg.jpg" style="max-width:100%; border-radius:15px; margin:0 auto; display:block;"></div>
                 <div style="flex:1;">
                     <div class="card"><h3>🌿 MENTHOL</h3><p>Élimine les débris et pigments en surface pour un éclat immédiat.</p></div>
                     <div class="card"><h3>💧 GLYCEROL</h3><p>Protège l'émail et hydrate les gencives sensibles durant le processus.</p></div>
@@ -141,7 +141,7 @@
             <div style="text-align:center; margin-top:60px; background:#111; padding:40px; border-radius:15px;">
                 <h2 style="color:#ccc;">Dimensions & Format</h2>
                 <p>Nos bandes sont conçues pour s'adapter à toutes les morphologies dentaires.</p>
-                <img src="dimensions.jpg.jpg.jpg" style="max-width:100%; border-radius:10px; margin-top:20px;">
+                <img src="produit.jpg" style="max-width:100%; border-radius:10px; margin:20px auto 0; display:block;">
             </div>
         </section>
 
