@@ -1,233 +1,71 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Apple Pay | Blanchimax</title>
-<style>
-:root {
---bg-color: rgba(0, 0, 0, 0.85);
---sheet-bg: #1c1c1e;
---border-color: #2c2c2e;
---text-primary: #ffffff;
---text-secondary: #8e8e93;
---accent-blue: #0a84ff;
---success-green: #30d158;
-}
+<!-- MODALE APPLE PAY -->
+<div id="apple-pay-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; align-items:flex-end; justify-content:center;">
+    <div style="background:#1c1c1e; color:#fff; width:100%; max-width:440px; border-top-left-radius:22px; border-top-right-radius:22px; padding:22px 22px 34px; box-shadow:0 -10px 40px rgba(0,0,0,0.9); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; user-select:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid #2c2c2e;">
+            <div style="font-size:1.3rem; font-weight:600;"> Pay <span style="color:#8e8e93; font-size:0.85rem; font-weight:400;">• Blanchimax</span></div>
+            <button onclick="closeApplePayModal()" style="background:#2c2c2e; color:#8e8e93; border:none; width:28px; height:28px; border-radius:50%; cursor:pointer; font-size:0.95rem;">✕</button>
+        </div>
 
-body {
-background-color: var(--bg-color);
-color: var(--text-primary);
-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-margin: 0;
-padding: 0;
-display: flex;
-flex-direction: column;
-justify-content: flex-end;
-min-height: 100vh;
-user-select: none;
-overflow: hidden;
-}
+        <div style="display:flex; justify-content:space-between; padding:13px 0; border-bottom:1px solid #2c2c2e; font-size:0.9rem;">
+            <span style="color:#8e8e93; text-transform:uppercase; font-size:0.72rem;">Carte</span>
+            <span><strong style="background:#7b2cbf; padding:2px 7px; border-radius:4px; font-size:0.72rem; margin-right:6px;">VISA</strong> •••• 4242</span>
+        </div>
 
-.sheet {
-background-color: var(--sheet-bg);
-border-top-left-radius: 22px;
-border-top-right-radius: 22px;
-padding: 20px 20px 36px;
-box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.85);
-animation: slideUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
+        <div style="display:flex; justify-content:space-between; padding:13px 0; border-bottom:1px solid #2c2c2e; font-size:0.9rem;">
+            <span style="color:#8e8e93; text-transform:uppercase; font-size:0.72rem;">Livraison</span>
+            <span>Livraison Standard (Gratuite)</span>
+        </div>
 
-@keyframes slideUp {
-from { transform: translateY(100%); }
-to { transform: translateY(0); }
-}
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 0 20px;">
+            <span style="color:#8e8e93; text-transform:uppercase; font-size:0.78rem;">Total</span>
+            <span style="font-size:1.65rem; font-weight:700;"><span id="ap-modal-total">0.00</span>€</span>
+        </div>
 
-.sheet-header {
-display: flex;
-justify-content: space-between;
-align-items: center;
-padding-bottom: 14px;
-border-bottom: 1px solid var(--border-color);
-}
+        <button id="ap-dblclick-btn" ondblclick="validateApplePayDoubleClick()" onclick="hintApplePayClick()" style="background:#0a84ff; color:#fff; border:none; border-radius:14px; padding:16px; width:100%; font-size:1rem; font-weight:600; cursor:pointer;">
+            Double-cliquez pour valider l'achat
+        </button>
+        <div id="ap-hint" style="margin-top:8px; font-size:0.78rem; color:#8e8e93; text-align:center;">Faites 2 clics rapides sur le bouton</div>
 
-.apple-logo {
-font-size: 1.35rem;
-font-weight: 600;
-letter-spacing: -0.4px;
-display: flex;
-align-items: center;
-gap: 6px;
-}
+        <div id="ap-success" style="display:none; text-align:center; padding:12px 0; color:#30d158; font-weight:600; font-size:1rem;">
+            ✓ Paiement validé avec Apple Pay
+        </div>
+    </div>
+</div>
 
-.merchant-tag {
-font-size: 0.8rem;
-color: var(--text-secondary);
-font-weight: 400;
-}
+<script>
+    function openApplePay() {
+        let total = document.getElementById('cart-total').innerText;
+        if (total === "0.00") return alert("Panier vide");
+        if (!currentUser) return showSection('login');
 
-.close-btn {
-background: #2c2c2e;
-color: var(--text-secondary);
-border: none;
-width: 28px;
-height: 28px;
-border-radius: 50%;
-font-size: 0.95rem;
-cursor: pointer;
-display: flex;
-align-items: center;
-justify-content: center;
-}
+        document.getElementById('ap-modal-total').innerText = total;
+        document.getElementById('ap-dblclick-btn').style.display = 'block';
+        document.getElementById('ap-hint').style.display = 'block';
+        document.getElementById('ap-hint').innerText = "Faites 2 clics rapides sur le bouton";
+        document.getElementById('ap-success').style.display = 'none';
+        document.getElementById('apple-pay-modal').style.display = 'flex';
+    }
 
-.row {
-display: flex;
-justify-content: space-between;
-align-items: flex-start;
-padding: 13px 0;
-border-bottom: 1px solid var(--border-color);
-font-size: 0.9rem;
-}
+    function closeApplePayModal() {
+        document.getElementById('apple-pay-modal').style.display = 'none';
+    }
 
-.row-label {
-color: var(--text-secondary);
-width: 32%;
-text-transform: uppercase;
-font-size: 0.72rem;
-letter-spacing: 0.5px;
-padding-top: 2px;
-}
+    function hintApplePayClick() {
+        document.getElementById('ap-hint').innerText = "Cliquez encore une fois rapidement...";
+    }
 
-.row-value {
-width: 68%;
-line-height: 1.4;
-}
+    function validateApplePayDoubleClick() {
+        const total = document.getElementById('ap-modal-total').innerText;
+        document.getElementById('ap-dblclick-btn').style.display = 'none';
+        document.getElementById('ap-hint').style.display = 'none';
+        document.getElementById('ap-success').style.display = 'block';
 
-.card-badge {
-display: inline-block;
-background: linear-gradient(135deg, #7b2cbf, #3c096c);
-padding: 2px 8px;
-border-radius: 4px;
-font-size: 0.72rem;
-font-weight: bold;
-margin-right: 6px;
-}
-
-.total-row {
-display: flex;
-justify-content: space-between;
-align-items: center;
-padding: 16px 0 20px;
-}
-
-.total-label {
-color: var(--text-secondary);
-font-size: 0.82rem;
-text-transform: uppercase;
-}
-
-.total-amount {
-font-size: 1.65rem;
-font-weight: 700;
-}
-
-.auth-zone {
-text-align: center;
-padding-top: 6px;
-}
-
-.side-button-box {
-border: 1px solid #3a3a3c;
-background: #141416;
-border-radius: 14px;
-padding: 16px;
-cursor: pointer;
-transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
-}
-
-.side-button-box:hover {
-border-color: #5a5a5e;
-}
-
-.side-button-box:active,
-.side-button-box.pressed {
-transform: scale(0.97);
-background: #232326;
-border-color: var(--accent-blue);
-}
-
-.double-click-hint {
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 10px;
-font-size: 0.95rem;
-font-weight: 600;
-color: var(--text-primary);
-}
-
-.power-icon {
-width: 24px;
-height: 36px;
-border: 2px solid var(--accent-blue);
-border-radius: 6px;
-display: flex;
-align-items: center;
-justify-content: center;
-font-size: 0.75rem;
-color: var(--accent-blue);
-animation: pulseHint 1.6s infinite;
-}
-
-@keyframes pulseHint {
-0%, 100% { opacity: 1; }
-50% { opacity: 0.45; }
-}
-
-.sub-hint {
-margin-top: 8px;
-font-size: 0.78rem;
-color: var(--text-secondary);
-}
-
-.click-feedback {
-margin-top: 8px;
-font-size: 0.78rem;
-color: var(--accent-blue);
-min-height: 18px;
-font-weight: 500;
-}
-
-.status-box {
-display: none;
-flex-direction: column;
-align-items: center;
-justify-content: center;
-padding: 14px 0 4px;
-}
-
-.spinner {
-width: 36px;
-height: 36px;
-border: 3px solid rgba(255, 255, 255, 0.2);
-border-top-color: var(--accent-blue);
-border-radius: 50%;
-animation: spin 0.8s linear infinite;
-margin-bottom: 10px;
-}
-
-@keyframes spin {
-to { transform: rotate(360deg); }
-}
-
-.checkmark {
-width: 46px;
-height: 46px;
-border-radius: 50%;
-background-color: var(--success-green);
-color: #000;
-font-size: 1.5rem;
-font-weight: bold;
-display: none;
-align-items: center;
-justify
+        setTimeout(() => {
+            closeApplePayModal();
+            alert(`Paiement via Apple Pay (${total}€) accepté !`);
+            cart = [];
+            document.getElementById('cart-count').innerText = "0";
+            showSection('shop');
+        }, 900);
+    }
+</script>
