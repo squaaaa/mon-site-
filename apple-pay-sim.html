@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -6,7 +6,7 @@
 <title>Apple Pay | Blanchimax</title>
 <style>
 :root {
---bg-color: #000000;
+--bg-color: rgba(0, 0, 0, 0.85);
 --sheet-bg: #1c1c1e;
 --border-color: #2c2c2e;
 --text-primary: #ffffff;
@@ -26,15 +26,16 @@ flex-direction: column;
 justify-content: flex-end;
 min-height: 100vh;
 user-select: none;
+overflow: hidden;
 }
 
 .sheet {
 background-color: var(--sheet-bg);
-border-top-left-radius: 20px;
-border-top-right-radius: 20px;
-padding: 20px 20px 35px;
-box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.8);
-animation: slideUp 0.3s ease-out;
+border-top-left-radius: 22px;
+border-top-right-radius: 22px;
+padding: 20px 20px 36px;
+box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.85);
+animation: slideUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @keyframes slideUp {
@@ -46,14 +47,23 @@ to { transform: translateY(0); }
 display: flex;
 justify-content: space-between;
 align-items: center;
-padding-bottom: 15px;
+padding-bottom: 14px;
 border-bottom: 1px solid var(--border-color);
 }
 
 .apple-logo {
-font-size: 1.4rem;
+font-size: 1.35rem;
 font-weight: 600;
-letter-spacing: -0.5px;
+letter-spacing: -0.4px;
+display: flex;
+align-items: center;
+gap: 6px;
+}
+
+.merchant-tag {
+font-size: 0.8rem;
+color: var(--text-secondary);
+font-weight: 400;
 }
 
 .close-btn {
@@ -63,7 +73,7 @@ border: none;
 width: 28px;
 height: 28px;
 border-radius: 50%;
-font-size: 1rem;
+font-size: 0.95rem;
 cursor: pointer;
 display: flex;
 align-items: center;
@@ -74,7 +84,7 @@ justify-content: center;
 display: flex;
 justify-content: space-between;
 align-items: flex-start;
-padding: 14px 0;
+padding: 13px 0;
 border-bottom: 1px solid var(--border-color);
 font-size: 0.9rem;
 }
@@ -83,7 +93,7 @@ font-size: 0.9rem;
 color: var(--text-secondary);
 width: 32%;
 text-transform: uppercase;
-font-size: 0.75rem;
+font-size: 0.72rem;
 letter-spacing: 0.5px;
 padding-top: 2px;
 }
@@ -98,7 +108,7 @@ display: inline-block;
 background: linear-gradient(135deg, #7b2cbf, #3c096c);
 padding: 2px 8px;
 border-radius: 4px;
-font-size: 0.75rem;
+font-size: 0.72rem;
 font-weight: bold;
 margin-right: 6px;
 }
@@ -107,40 +117,85 @@ margin-right: 6px;
 display: flex;
 justify-content: space-between;
 align-items: center;
-padding: 18px 0 25px;
+padding: 16px 0 20px;
 }
 
 .total-label {
 color: var(--text-secondary);
-font-size: 0.85rem;
+font-size: 0.82rem;
 text-transform: uppercase;
 }
 
 .total-amount {
-font-size: 1.6rem;
+font-size: 1.65rem;
 font-weight: 700;
 }
 
 .auth-zone {
 text-align: center;
-padding-top: 10px;
+padding-top: 6px;
 }
 
-.pay-btn {
-background-color: var(--accent-blue);
-color: white;
-border: none;
-width: 100%;
-padding: 15px;
-border-radius: 12px;
-font-size: 1rem;
-font-weight: 600;
+.side-button-box {
+border: 1px solid #3a3a3c;
+background: #141416;
+border-radius: 14px;
+padding: 16px;
 cursor: pointer;
-transition: opacity 0.2s, transform 0.1s;
+transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
-.pay-btn:active {
-transform: scale(0.98);
+.side-button-box:hover {
+border-color: #5a5a5e;
+}
+
+.side-button-box:active,
+.side-button-box.pressed {
+transform: scale(0.97);
+background: #232326;
+border-color: var(--accent-blue);
+}
+
+.double-click-hint {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 10px;
+font-size: 0.95rem;
+font-weight: 600;
+color: var(--text-primary);
+}
+
+.power-icon {
+width: 24px;
+height: 36px;
+border: 2px solid var(--accent-blue);
+border-radius: 6px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 0.75rem;
+color: var(--accent-blue);
+animation: pulseHint 1.6s infinite;
+}
+
+@keyframes pulseHint {
+0%, 100% { opacity: 1; }
+50% { opacity: 0.45; }
+}
+
+.sub-hint {
+margin-top: 8px;
+font-size: 0.78rem;
+color: var(--text-secondary);
+}
+
+.click-feedback {
+margin-top: 8px;
+font-size: 0.78rem;
+color: var(--accent-blue);
+min-height: 18px;
+font-weight: 500;
 }
 
 .status-box {
@@ -148,7 +203,7 @@ display: none;
 flex-direction: column;
 align-items: center;
 justify-content: center;
-padding: 15px 0;
+padding: 14px 0 4px;
 }
 
 .spinner {
@@ -166,50 +221,13 @@ to { transform: rotate(360deg); }
 }
 
 .checkmark {
-width: 44px;
-height: 44px;
+width: 46px;
+height: 46px;
 border-radius: 50%;
 background-color: var(--success-green);
-color: black;
+color: #000;
 font-size: 1.5rem;
 font-weight: bold;
 display: none;
 align-items: center;
-justify-content: center;
-margin-bottom: 10px;
-animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-@keyframes popIn {
-from { transform: scale(0); }
-to { transform: scale(1); }
-}
-
-.status-text {
-font-size: 0.95rem;
-font-weight: 500;
-color: var(--text-primary);
-}
-</style>
-</head>
-<body>
-
-<div class="sheet">
-<div class="sheet-header">
-<div class="apple-logo"> Pay</div>
-<button class="close-btn" onclick="window.close()" title="Annuler">✕</button>
-</div>
-
-<div class="row">
-<div class="row-label">Carte</div>
-<div class="row-value">
-<span class="card-badge">VISA</span> •••• 4242
-</div>
-</div>
-
-<div class="row">
-<div class="row-label">Livraison</div>
-<div class="row-value" id="shipping-info">
-Adresse enregistrée sur le compte<br>
-<span style="color: var(--text-secondary); font-size: 0.8rem;">Livraison Standard (Gratuite)</span>
-</div>
+justify
